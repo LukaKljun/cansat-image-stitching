@@ -1,41 +1,37 @@
 # CanSat Image Stitching
 
-Computer vision project developed in the context of CanSat to combine overlapping camera images into a larger map. The original implementation is provided alongside a cleaned-up command-line version with validation of feature matches and canvas dimensions.
+My CanSat project to combine overlapping images into a larger map using OpenCV. The repository includes the original Python algorithm, the exact timestamped images used in the project and a stitched-map example.
+
+## Result
+
+![Stitched map from five original project images](results/stitched_five_images.png)
+
+The image above was regenerated from the original five-image sequence using `stitch.py`. The [original saved map](results/original_five_images.png) is also included.
 
 ## How it works
 
-- ORB detects and describes keypoints in the overlapping images.
-- A Hamming-distance matcher finds corresponding features.
-- RANSAC estimates a projective homography, rejecting inconsistent matches.
-- Homographies are accumulated into a common coordinate system.
-- Perspective warping and a validity mask assemble the final panorama.
-
-## Demonstration
-
-The examples below are **synthetic test images**, not original flight images.
-
-| First input | Second input |
-|---|---|
-| ![First overlapping image](demo/01.png) | ![Second overlapping image](demo/02.png) |
-
-![Synthetic stitched panorama](results/stitched_demo.png)
-
-The synthetic test produced a 720 × 332 panorama from 727 feature matches (537 RANSAC inliers). The command-line implementation was also checked locally on two original overlapping photographs; those photographs are not redistributed.
+- ORB detects features in consecutive images.
+- Hamming-distance matching finds corresponding keypoints.
+- RANSAC estimates a homography and removes incorrect matches.
+- Perspective transformations align each image in a common coordinate system.
 
 ## Run
 
 ```bash
 pip install -r requirements.txt
-python make_demo.py
-python stitch.py --input demo --output output/stitched_map.png
+python stitch.py --input pictures1 --output output/stitched_map.png
 ```
 
-For different images, point the input option at a directory of sequential photos with substantial overlap. Files are sorted lexicographically. The stitcher stops on an unreliable match rather than silently producing an invalid panorama.
+The original implementation is also included unchanged as `original_algorithm.py`. Run it from the project directory with `python original_algorithm.py`; it uses `pictures/` and writes the warped images and stitched map there.
 
-## Files
+## Original image sets
 
-- original_algorithm.py — original CanSat implementation.
-- stitch.py — portable command-line version with additional checks.
-- make_demo.py — deterministic synthetic example.
+All three original input sets were tested with the command-line implementation:
 
-This is a research prototype; it does not perform bundle adjustment, geometric calibration, or seam optimisation. Results depend on overlap, texture and camera geometry.
+| Folder | Input images | Output (pixels) | RANSAC inliers per pair |
+| --- | ---: | --- | --- | --- |
+| `pictures/` | 2 | 4624 × 3865 | 254 |
+| `pictures1/` | 5 | 669 × 484 | 492, 151, 599, 340 |
+| `pictures3/` | 7 | 3468 × 4624 | 61, 257, 353, 216, 97, 123 |
+
+Use any of these folders with the `--input` option. The filenames preserve their original capture order. The inputs include original project aerial-image examples; they are not synthetic images. Some visible seams and black borders remain because this prototype uses image warping rather than blending or bundle adjustment.

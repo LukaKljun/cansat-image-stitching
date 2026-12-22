@@ -7,3 +7,5 @@ __pycache__/
 .DS_Store
 output/
 original_photos/
+pictures/stitched_map.png
+pictures/transformed_*.png
