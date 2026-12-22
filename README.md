@@ -22,7 +22,7 @@ pip install -r requirements.txt
 python stitch.py --input pictures1 --output output/stitched_map.png
 ```
 
-The original implementation is also included unchanged as `original_algorithm.py`. Run it from the project directory with `python original_algorithm.py`; it uses `pictures/` and writes the warped images and stitched map there.
+The original implementation is also included as `original_algorithm.py` (with shortened Slovenian comments). Run it from the project directory with `python original_algorithm.py`; it uses `pictures/` and writes the warped images and stitched map there.
 
 ## Original image sets
 

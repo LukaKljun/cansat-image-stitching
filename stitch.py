@@ -1,4 +1,4 @@
-"""CanSat image stitching using ORB, Hamming matching and RANSAC homography."""
+"""CanSat - sestavljanje slik z ORB in RANSAC."""
 import argparse
 from pathlib import Path
 import cv2
@@ -6,12 +6,13 @@ import numpy as np
 
 
 def estimate_homography(reference, moving):
-    """Estimate a transformation mapping the moving image into the reference."""
+    """Homografija med slikama."""
     orb = cv2.ORB_create(nfeatures=2000)
     kp1, desc1 = orb.detectAndCompute(reference, None)
     kp2, desc2 = orb.detectAndCompute(moving, None)
     if desc1 is None or desc2 is None:
         raise ValueError("Insufficient features in one of the images.")
+    # ujemanje značilnih točk
     matches = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True).match(desc1, desc2)
     if len(matches) < 10:
         raise ValueError(f"Only {len(matches)} feature matches; at least 10 required.")
@@ -24,16 +25,18 @@ def estimate_homography(reference, moving):
 
 
 def stitch(images, max_pixels=40_000_000):
-    """Stitch an ordered image sequence and return a panorama and match statistics."""
+    """Združevanje slik po vrsti."""
     images = list(images)
     if len(images) < 2:
         raise ValueError("At least two overlapping images are required.")
     transforms = [np.eye(3)]
     stats = []
+    # poravnava na prvo sliko
     for reference, moving in zip(images, images[1:]):
         h, match_count, inliers = estimate_homography(reference, moving)
         transforms.append(transforms[-1] @ h)
         stats.append((match_count, inliers))
+    # velikost končne slike
     corners = []
     for image, transform in zip(images, transforms):
         height, width = image.shape[:2]
@@ -48,6 +51,7 @@ def stitch(images, max_pixels=40_000_000):
     if width <= 0 or height <= 0 or width * height > max_pixels:
         raise ValueError(f"Unsafe canvas dimensions: {width} x {height}")
     translation = np.array([[1, 0, -left], [0, 1, -top], [0, 0, 1]], dtype=float)
+    # sestavimo končno sliko
     panorama = np.zeros((height, width, 3), dtype=np.uint8)
     for image, transform in zip(images, transforms):
         matrix = translation @ transform
